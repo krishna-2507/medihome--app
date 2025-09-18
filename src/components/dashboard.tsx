@@ -12,7 +12,7 @@ import {
   Clock,
   Ambulance,
   Stethoscope,
-  Microphone,
+  Mic,
   User,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -60,7 +60,7 @@ export default function Dashboard({ user }: DashboardProps) {
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground hidden sm:inline">Welcome, {user.name}!</span>
             <Button variant="ghost" size="icon" onClick={() => setVoiceModalOpen(true)}>
-              <Microphone className="h-6 w-6" />
+              <Mic className="h-6 w-6" />
               <span className="sr-only">Voice Assistance</span>
             </Button>
             <User className="h-6 w-6 text-muted-foreground"/>
