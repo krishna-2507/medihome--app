@@ -20,6 +20,9 @@ const SymptomAnalysisInputSchema = z.object({
     .describe(
       'A detailed description of the symptoms reported by the user during the toll-free call.'
     ),
+  language: z
+    .string()
+    .describe('The language for the audio response.'),
 });
 export type SymptomAnalysisInput = z.infer<typeof SymptomAnalysisInputSchema>;
 
@@ -57,8 +60,9 @@ const symptomAnalysisPrompt = ai.definePrompt({
   },
   prompt: `You are an AI assistant designed to analyze user-reported symptoms and determine if a doctor connection is necessary.
 
-  Based on the symptoms provided, make a determination as to whether the user needs to be connected to a doctor. Provide a brief summary of your analysis.
-
+  Based on the symptoms provided, make a determination as to whether the user needs to be connected to a doctor. Provide a brief summary of your analysis in the specified language.
+  
+  Language: {{{language}}}
   Symptoms: {{{symptoms}}}
   
   Indicate whether a doctor is needed (doctorNeeded: true/false) and provide a summary of the analysis (analysisSummary).`,

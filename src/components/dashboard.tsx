@@ -153,7 +153,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
                 <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><MessageSquare /> SMS / Toll-Free</Button>
             </CardContent>
              <CardContent>
-                <SymptomChecker />
+                <SymptomChecker language={currentLanguage} />
             </CardContent>
           </Card>
 

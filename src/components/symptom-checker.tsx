@@ -22,7 +22,7 @@ type SymptomAnalysisResult = {
   audioAnalysis: string;
 };
 
-export default function SymptomChecker() {
+export default function SymptomChecker({ language }: { language: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SymptomAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function SymptomChecker() {
     setResult(null);
     setError(null);
     try {
-      const analysis = await analyzeSymptomsAndSuggestDoctor(values);
+      const analysis = await analyzeSymptomsAndSuggestDoctor({ ...values, language });
       setResult(analysis);
       if (analysis.audioAnalysis) {
         handlePlayAudio(analysis.audioAnalysis);
