@@ -91,7 +91,7 @@ export default function VoiceAssistanceModal({ isOpen, setIsOpen, language }: Vo
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="flex gap-4">
+          <div className="flex gap-2">
             <div className="relative flex-grow">
               <Input
                 id="voice-query"
@@ -100,8 +100,9 @@ export default function VoiceAssistanceModal({ isOpen, setIsOpen, language }: Vo
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleQuery()}
                 disabled={isLoading || isPlaying}
+                className="pr-12"
               />
-              <VoiceRecorder onTranscriptionComplete={setQuery} />
+              <VoiceRecorder onTranscriptionComplete={setQuery} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8" />
             </div>
             <Button onClick={handleQuery} disabled={isLoading || isPlaying || !query}>
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Ask'}

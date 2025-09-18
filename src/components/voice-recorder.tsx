@@ -3,16 +3,17 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Mic, MicOff, Loader2, Square } from 'lucide-react';
+import { Mic, Loader2, Square } from 'lucide-react';
 import { Button } from './ui/button';
 import { speechToText } from '@/ai/flows/speech-to-text';
 import { useToast } from '@/hooks/use-toast';
 
 interface VoiceRecorderProps {
   onTranscriptionComplete: (text: string) => void;
+  className?: string;
 }
 
-export default function VoiceRecorder({ onTranscriptionComplete }: VoiceRecorderProps) {
+export default function VoiceRecorder({ onTranscriptionComplete, className }: VoiceRecorderProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -87,10 +88,7 @@ export default function VoiceRecorder({ onTranscriptionComplete }: VoiceRecorder
     }
     if (isRecording) {
       return (
-        <>
-         <Square className="h-4 w-4 text-red-500 fill-red-500" />
-         <span className="ml-2 text-red-500 animate-pulse">Recording...</span>
-        </>
+        <Square className="h-4 w-4 text-red-500 fill-red-500 animate-pulse" />
       )
     }
     return <Mic className="h-4 w-4" />;
@@ -101,7 +99,7 @@ export default function VoiceRecorder({ onTranscriptionComplete }: VoiceRecorder
       type="button"
       variant="outline"
       size="icon"
-      className="absolute bottom-2 right-2"
+      className={className}
       onClick={handleButtonClick}
       disabled={isTranscribing}
       aria-label={isRecording ? 'Stop recording' : 'Start recording'}

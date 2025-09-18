@@ -66,8 +66,9 @@ export default function SymptomChecker() {
                       placeholder="e.g., 'I have a high fever, a persistent headache, and a sore throat...'" 
                       {...field} 
                       rows={4}
+                      className="pr-12"
                     />
-                    <VoiceRecorder onTranscriptionComplete={(text) => form.setValue('symptoms', field.value ? `${field.value} ${text}`: text)} />
+                    <VoiceRecorder onTranscriptionComplete={(text) => form.setValue('symptoms', field.value ? `${field.value} ${text}`: text)} className="absolute bottom-2 right-2 h-8 w-8" />
                   </div>
                 </FormControl>
                 <FormMessage />
