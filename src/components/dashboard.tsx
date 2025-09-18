@@ -14,6 +14,7 @@ import {
   Stethoscope,
   Mic,
   User,
+  Languages,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,8 @@ import { useState } from 'react';
 import VoiceAssistanceModal from './voice-assistance-modal';
 import FirstAidModal from './first-aid-modal';
 import SymptomChecker from './symptom-checker';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 interface DashboardProps {
   user: { name: string; language: string };
@@ -48,6 +51,7 @@ const prescriptions = [
 export default function Dashboard({ user }: DashboardProps) {
   const [isVoiceModalOpen, setVoiceModalOpen] = useState(false);
   const [selectedFirstAidTopic, setSelectedFirstAidTopic] = useState<string | null>(null);
+  const [currentLanguage, setCurrentLanguage] = useState(user.language);
 
   return (
     <>
@@ -59,6 +63,21 @@ export default function Dashboard({ user }: DashboardProps) {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground hidden sm:inline">Welcome, {user.name}!</span>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="language-select" className="sr-only">Language</Label>
+              <Select value={currentLanguage} onValueChange={setCurrentLanguage}>
+                <SelectTrigger id="language-select" className="w-auto h-9 text-xs">
+                  <Languages className="h-4 w-4 mr-1 text-muted-foreground" />
+                  <SelectValue placeholder="Language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="hi">Hindi</SelectItem>
+                  <SelectItem value="bn">Bengali</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <Button variant="ghost" size="icon" onClick={() => setVoiceModalOpen(true)}>
               <Mic className="h-6 w-6" />
               <span className="sr-only">Voice Assistance</span>
@@ -178,7 +197,7 @@ export default function Dashboard({ user }: DashboardProps) {
       {selectedFirstAidTopic && (
         <FirstAidModal 
           topic={selectedFirstAidTopic} 
-          language={user.language}
+          language={currentLanguage}
           isOpen={!!selectedFirstAidTopic} 
           setIsOpen={() => setSelectedFirstAidTopic(null)} 
         />
