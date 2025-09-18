@@ -16,6 +16,7 @@ import {
   User,
   Languages,
   LogOut,
+  FileText,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import MedicalRecords from './medical-records';
 
 interface DashboardProps {
   user: { name: string; language: string };
@@ -172,6 +174,10 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
             </CardContent>
           </Card>
           
+          <Card className="lg:col-span-3">
+             <MedicalRecords />
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>Medicine Reminders</CardTitle>
@@ -229,3 +235,5 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
     </>
   );
 }
+
+    
