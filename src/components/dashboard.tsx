@@ -222,7 +222,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
         </div>
       </div>
       
-      <VoiceAssistanceModal isOpen={isVoiceModalOpen} setIsOpen={setVoiceModalOpen} />
+      <VoiceAssistanceModal isOpen={isVoiceModalOpen} setIsOpen={setVoiceModalOpen} language={currentLanguage} />
       
       {selectedFirstAidTopic && (
         <FirstAidModal 
