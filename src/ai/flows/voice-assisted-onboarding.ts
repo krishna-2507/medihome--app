@@ -24,7 +24,7 @@ export type VoiceAssistedOnboardingInput = z.infer<
 
 const VoiceAssistedOnboardingOutputSchema = z.object({
   onboardingScriptAudio: z.string().describe(
-    `An audio data URI containing the onboarding script in the specified language.
+`An audio data URI containing the onboarding script in the specified language.
 The audio is base64 encoded WAV format.
 It should provide a welcome message and instructions on how to use the app.`
   ),
