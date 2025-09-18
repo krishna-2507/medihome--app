@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { voiceButtonAssistance } from '@/ai/flows/voice-button-assistance';
 import { Loader2, Bot, Volume2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import VoiceRecorder from './voice-recorder';
 
 interface VoiceAssistanceModalProps {
   isOpen: boolean;
@@ -91,14 +92,17 @@ export default function VoiceAssistanceModal({ isOpen, setIsOpen, language }: Vo
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="flex gap-4">
-            <Input
-              id="voice-query"
-              placeholder="Type your question here..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleQuery()}
-              disabled={isLoading || isPlaying}
-            />
+            <div className="relative flex-grow">
+              <Input
+                id="voice-query"
+                placeholder="Type or record your question..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleQuery()}
+                disabled={isLoading || isPlaying}
+              />
+              <VoiceRecorder onTranscriptionComplete={setQuery} />
+            </div>
             <Button onClick={handleQuery} disabled={isLoading || isPlaying || !query}>
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Ask'}
             </Button>

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Stethoscope, Loader2 } from 'lucide-react';
 import { voiceAssistedOnboarding } from '@/ai/flows/voice-assisted-onboarding';
 import { useToast } from '@/hooks/use-toast';
+import VoiceRecorder from './voice-recorder';
 
 const onboardingSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -84,7 +85,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Maria Garcia" {...field} />
+                      <div className="relative">
+                        <Input placeholder="e.g. Maria Garcia" {...field} />
+                        <VoiceRecorder onTranscriptionComplete={(text) => form.setValue('name', text)} />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
