@@ -104,9 +104,16 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="en">English</SelectItem>
+                        <SelectItem value="es">Spanish (Español)</SelectItem>
+                        <SelectItem value="fr">French (Français)</SelectItem>
+                        <SelectItem value="de">German (Deutsch)</SelectItem>
+                        <SelectItem value="pt">Portuguese (Português)</SelectItem>
                         <SelectItem value="hi">Hindi (हिन्दी)</SelectItem>
                         <SelectItem value="bn">Bengali (বাংলা)</SelectItem>
-                        <SelectItem value="es">Spanish (Español)</SelectItem>
+                        <SelectItem value="ta">Tamil (தமிழ்)</SelectItem>
+                        <SelectItem value="te">Telugu (తెలుగు)</SelectItem>
+                        <SelectItem value="mr">Marathi (मराठी)</SelectItem>
+                        <SelectItem value="gu">Gujarati (ગુજરાતી)</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

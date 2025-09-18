@@ -83,9 +83,16 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                  <SelectItem value="fr">French</SelectItem>
+                  <SelectItem value="de">German</SelectItem>
+                  <SelectItem value="pt">Portuguese</SelectItem>
                   <SelectItem value="hi">Hindi</SelectItem>
                   <SelectItem value="bn">Bengali</SelectItem>
-                  <SelectItem value="es">Spanish</SelectItem>
+                  <SelectItem value="ta">Tamil</SelectItem>
+                  <SelectItem value="te">Telugu</SelectItem>
+                  <SelectItem value="mr">Marathi</SelectItem>
+                  <SelectItem value="gu">Gujarati</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -235,5 +242,3 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
     </>
   );
 }
-
-    
