@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Sparkles, AlertCircle } from 'lucide-react';
 import { analyzeSymptomsAndSuggestDoctor } from '@/ai/flows/ai-symptom-analysis-for-doctor-connection';
+import VoiceRecorder from './voice-recorder';
 
 const symptomSchema = z.object({
   symptoms: z.string().min(10, 'Please describe your symptoms in at least 10 characters.'),
@@ -27,6 +28,9 @@ export default function SymptomChecker() {
 
   const form = useForm<z.infer<typeof symptomSchema>>({
     resolver: zodResolver(symptomSchema),
+    defaultValues: {
+      symptoms: '',
+    }
   });
 
   async function onSubmit(values: z.infer<typeof symptomSchema>) {
@@ -57,7 +61,14 @@ export default function SymptomChecker() {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <Textarea placeholder="e.g., 'I have a high fever, a persistent headache, and a sore throat...'" {...field} />
+                  <div className="relative">
+                    <Textarea 
+                      placeholder="e.g., 'I have a high fever, a persistent headache, and a sore throat...'" 
+                      {...field} 
+                      rows={4}
+                    />
+                    <VoiceRecorder onTranscriptionComplete={(text) => form.setValue('symptoms', field.value ? `${field.value} ${text}`: text)} />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
