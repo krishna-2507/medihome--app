@@ -1,0 +1,188 @@
+'use client';
+
+import {
+  HeartPulse,
+  Siren,
+  Pill,
+  ClipboardList,
+  MessageSquare,
+  Phone,
+  Video,
+  PlusCircle,
+  Clock,
+  Ambulance,
+  Stethoscope,
+  Microphone,
+  User,
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useState } from 'react';
+import VoiceAssistanceModal from './voice-assistance-modal';
+import FirstAidModal from './first-aid-modal';
+import SymptomChecker from './symptom-checker';
+
+interface DashboardProps {
+  user: { name: string; language: string };
+}
+
+const firstAidTopics = [
+  { topic: 'Burns', icon: <PlusCircle className="h-6 w-6 text-red-500" /> },
+  { topic: 'Cuts', icon: <PlusCircle className="h-6 w-6 text-red-500" /> },
+  { topic: 'Choking', icon: <PlusCircle className="h-6 w-6 text-red-500" /> },
+  { topic: 'Fractures', icon: <PlusCircle className="h-6 w-6 text-red-500" /> },
+];
+
+const reminders = [
+  { time: '8:00 AM', medicine: 'Paracetamol', dose: '1 tablet' },
+  { time: '2:00 PM', medicine: 'Amoxicillin', dose: '1 capsule' },
+  { time: '9:00 PM', medicine: 'Vitamin C', dose: '1 tablet' },
+];
+
+const prescriptions = [
+  { doctor: 'Dr. Smith', date: '2024-07-28', status: 'Pending Delivery' },
+  { doctor: 'Dr. Jones', date: '2024-07-25', status: 'Delivered' },
+];
+
+export default function Dashboard({ user }: DashboardProps) {
+  const [isVoiceModalOpen, setVoiceModalOpen] = useState(false);
+  const [selectedFirstAidTopic, setSelectedFirstAidTopic] = useState<string | null>(null);
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 w-full border-b bg-card/80 backdrop-blur-sm">
+        <div className="container flex h-16 items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Stethoscope className="h-8 w-8 text-primary" />
+            <h1 className="text-xl font-bold font-headline">MediHome</h1>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground hidden sm:inline">Welcome, {user.name}!</span>
+            <Button variant="ghost" size="icon" onClick={() => setVoiceModalOpen(true)}>
+              <Microphone className="h-6 w-6" />
+              <span className="sr-only">Voice Assistance</span>
+            </Button>
+            <User className="h-6 w-6 text-muted-foreground"/>
+          </div>
+        </div>
+      </header>
+      
+      <div className="container mx-auto p-4 md:p-8 space-y-8">
+
+        <Card className="bg-destructive/10 border-destructive shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-destructive">Emergency Support</CardTitle>
+            <Siren className="h-6 w-6 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <p className="text-destructive/80 mb-4">In case of a medical emergency, use the options below immediately.</p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button variant="destructive" className="w-full text-lg p-6">
+                <Ambulance className="mr-2 h-5 w-5" /> Call Ambulance
+              </Button>
+              <Button variant="outline" className="w-full text-lg p-6 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive-foreground">
+                <Stethoscope className="mr-2 h-5 w-5" /> Contact Health Worker
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Start a Consultation</CardTitle>
+              <CardDescription>Connect with a doctor through various options.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Button size="lg" className="h-24 flex-col gap-2"><Video /> Video Call</Button>
+                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><Phone /> Audio Call</Button>
+                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><MessageSquare /> SMS / Toll-Free</Button>
+            </CardContent>
+             <CardContent>
+                <SymptomChecker />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>First Aid & Health Guides</CardTitle>
+              <CardDescription>Quick help for common issues.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {firstAidTopics.map((item) => (
+                  <li key={item.topic}>
+                    <button onClick={() => setSelectedFirstAidTopic(item.topic)} className="w-full text-left">
+                      <div className="flex items-center justify-between rounded-lg border p-3 hover:bg-accent transition-colors">
+                        <div className="flex items-center gap-3">
+                          {item.icon}
+                          <span className="font-medium">{item.topic}</span>
+                        </div>
+                        <HeartPulse className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Medicine Reminders</CardTitle>
+              <CardDescription>Stay on track with your medication.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {reminders.map((reminder) => (
+                  <li key={reminder.time} className="flex items-center gap-4 p-2 rounded-lg bg-secondary/50">
+                    <Clock className="h-5 w-5 text-primary" />
+                    <div className="flex-grow">
+                      <p className="font-semibold">{reminder.medicine}</p>
+                      <p className="text-sm text-muted-foreground">{reminder.dose}</p>
+                    </div>
+                    <Badge variant="outline" className="font-mono">{reminder.time}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Digital Prescriptions</CardTitle>
+              <CardDescription>View and order your medicines.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {prescriptions.map((px) => (
+                <div key={px.date} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg">
+                  <div>
+                    <p className="font-semibold">From {px.doctor}</p>
+                    <p className="text-sm text-muted-foreground">Issued: {px.date}</p>
+                  </div>
+                  <div className="flex flex-shrink-0 items-center gap-2">
+                    <Badge variant={px.status === 'Delivered' ? 'secondary' : 'default'}>{px.status}</Badge>
+                    {px.status !== 'Delivered' && <Button size="sm">Order Now</Button>}
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      
+      <VoiceAssistanceModal isOpen={isVoiceModalOpen} setIsOpen={setVoiceModalOpen} />
+      
+      {selectedFirstAidTopic && (
+        <FirstAidModal 
+          topic={selectedFirstAidTopic} 
+          language={user.language}
+          isOpen={!!selectedFirstAidTopic} 
+          setIsOpen={() => setSelectedFirstAidTopic(null)} 
+        />
+      )}
+    </>
+  );
+}

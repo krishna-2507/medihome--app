@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-voice-assisted-first-aid.ts';
+import '@/ai/flows/voice-assisted-onboarding.ts';
+import '@/ai/flows/voice-button-assistance.ts';
+import '@/ai/flows/ai-symptom-analysis-for-doctor-connection.ts';
