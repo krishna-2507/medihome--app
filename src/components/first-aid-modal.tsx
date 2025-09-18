@@ -20,9 +20,13 @@ export default function FirstAidModal({ topic, language, isOpen, setIsOpen }: Fi
   const [error, setError] = useState<string | null>(null);
   const [instructions, setInstructions] = useState<string[]>([]);
   const [audioData, setAudioData] = useState<string | null>(null);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
 
   useEffect(() => {
+    let isCancelled = false;
+    let currentAudio: HTMLAudioElement | null = null;
+
     if (isOpen) {
       setIsLoading(true);
       setError(null);
@@ -31,21 +35,36 @@ export default function FirstAidModal({ topic, language, isOpen, setIsOpen }: Fi
       
       getFirstAidInstructionsWithVoice({ firstAidTopic: topic, language })
         .then(({ instructions, spokenInstructions }) => {
-          setInstructions(instructions);
-          setAudioData(spokenInstructions);
+          if (!isCancelled) {
+            setInstructions(instructions);
+            setAudioData(spokenInstructions);
+            currentAudio = new Audio(spokenInstructions);
+            setAudio(currentAudio);
+          }
         })
         .catch((e) => {
-          setError('Could not fetch first aid guidance. Please try again.');
+          if (!isCancelled) {
+            setError('Could not fetch first aid guidance. Please try again.');
+          }
         })
         .finally(() => {
-          setIsLoading(false);
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
         });
     }
+
+    return () => {
+      isCancelled = true;
+      if (currentAudio) {
+        currentAudio.pause();
+      }
+      setIsLoading(false);
+    };
   }, [isOpen, topic, language]);
 
   const handlePlayAudio = () => {
-    if (audioData && !isAudioPlaying) {
-      const audio = new Audio(audioData);
+    if (audio && !isAudioPlaying) {
       setIsAudioPlaying(true);
       audio.play();
       audio.onended = () => setIsAudioPlaying(false);
@@ -57,7 +76,12 @@ export default function FirstAidModal({ topic, language, isOpen, setIsOpen }: Fi
   };
 
   const handleClose = () => {
+    if (audio) {
+      audio.pause();
+    }
     setIsOpen(false);
+    setAudio(null);
+    setIsAudioPlaying(false);
     setError(null);
     setInstructions([]);
     setAudioData(null);
