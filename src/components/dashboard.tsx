@@ -15,6 +15,7 @@ import {
   Mic,
   User,
   Languages,
+  LogOut,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,9 +26,18 @@ import FirstAidModal from './first-aid-modal';
 import SymptomChecker from './symptom-checker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface DashboardProps {
   user: { name: string; language: string };
+  onLogout: () => void;
 }
 
 const firstAidTopics = [
@@ -48,7 +58,7 @@ const prescriptions = [
   { doctor: 'Dr. Jones', date: '2024-07-25', status: 'Delivered' },
 ];
 
-export default function Dashboard({ user }: DashboardProps) {
+export default function Dashboard({ user, onLogout }: DashboardProps) {
   const [isVoiceModalOpen, setVoiceModalOpen] = useState(false);
   const [selectedFirstAidTopic, setSelectedFirstAidTopic] = useState<string | null>(null);
   const [currentLanguage, setCurrentLanguage] = useState(user.language);
@@ -62,7 +72,6 @@ export default function Dashboard({ user }: DashboardProps) {
             <h1 className="text-xl font-bold font-headline">MediHome</h1>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground hidden sm:inline">Welcome, {user.name}!</span>
             <div className="flex items-center gap-2">
               <Label htmlFor="language-select" className="sr-only">Language</Label>
               <Select value={currentLanguage} onValueChange={setCurrentLanguage}>
@@ -82,7 +91,22 @@ export default function Dashboard({ user }: DashboardProps) {
               <Mic className="h-6 w-6" />
               <span className="sr-only">Voice Assistance</span>
             </Button>
-            <User className="h-6 w-6 text-muted-foreground"/>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <User className="h-6 w-6 text-muted-foreground"/>
+                  <span className="sr-only">User Menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Welcome, {user.name}!</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>

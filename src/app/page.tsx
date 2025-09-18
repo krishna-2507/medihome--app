@@ -13,12 +13,17 @@ export default function Home() {
     setOnboardingComplete(true);
   };
 
+  const handleLogout = () => {
+    setUserData(null);
+    setOnboardingComplete(false);
+  };
+
   return (
     <main className="min-h-screen bg-background">
       {!onboardingComplete ? (
         <Onboarding onComplete={handleOnboardingComplete} />
       ) : (
-        userData && <Dashboard user={userData} />
+        userData && <Dashboard user={userData} onLogout={handleLogout} />
       )}
     </main>
   );
