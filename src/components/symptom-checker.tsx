@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, AlertCircle } from 'lucide-react';
+import { Loader2, Sparkles, AlertCircle, Volume2 } from 'lucide-react';
 import { analyzeSymptomsAndSuggestDoctor } from '@/ai/flows/ai-symptom-analysis-for-doctor-connection';
 import VoiceRecorder from './voice-recorder';
 
@@ -19,12 +19,14 @@ const symptomSchema = z.object({
 type SymptomAnalysisResult = {
   doctorNeeded: boolean;
   analysisSummary: string;
+  audioAnalysis: string;
 };
 
 export default function SymptomChecker() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SymptomAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
 
   const form = useForm<z.infer<typeof symptomSchema>>({
     resolver: zodResolver(symptomSchema),
@@ -40,10 +42,26 @@ export default function SymptomChecker() {
     try {
       const analysis = await analyzeSymptomsAndSuggestDoctor(values);
       setResult(analysis);
+      if (analysis.audioAnalysis) {
+        handlePlayAudio(analysis.audioAnalysis);
+      }
     } catch (e) {
       setError('Failed to analyze symptoms. Please try again later.');
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  const handlePlayAudio = (audioData: string) => {
+    if (audioData && !isAudioPlaying) {
+      const audio = new Audio(audioData);
+      setIsAudioPlaying(true);
+      audio.play();
+      audio.onended = () => setIsAudioPlaying(false);
+      audio.onerror = () => {
+        setError('Could not play audio guidance.');
+        setIsAudioPlaying(false);
+      };
     }
   }
 
@@ -84,19 +102,28 @@ export default function SymptomChecker() {
 
       {result && (
         <Alert variant={result.doctorNeeded ? 'destructive' : 'default'} className="mt-4">
-          {result.doctorNeeded ? <AlertCircle className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-          <AlertTitle>
-            {result.doctorNeeded ? 'Doctor Consultation Recommended' : 'Analysis Complete'}
-          </AlertTitle>
-          <AlertDescription>
-            {result.analysisSummary}
-            <p className="mt-2">
-              {result.doctorNeeded
-                ? 'Based on this, we recommend connecting with a doctor using one of the options above.'
-                : 'Based on this analysis, immediate medical attention may not be required. Continue to monitor your symptoms.'
-              }
-            </p>
-          </AlertDescription>
+          <div className="flex items-start justify-between">
+            <div className="flex-grow">
+               {result.doctorNeeded ? <AlertCircle className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+              <AlertTitle>
+                {result.doctorNeeded ? 'Doctor Consultation Recommended' : 'Analysis Complete'}
+              </AlertTitle>
+              <AlertDescription>
+                {result.analysisSummary}
+                <p className="mt-2">
+                  {result.doctorNeeded
+                    ? 'Based on this, we recommend connecting with a doctor using one of the options above.'
+                    : 'Based on this analysis, immediate medical attention may not be required. Continue to monitor your symptoms.'
+                  }
+                </p>
+              </AlertDescription>
+            </div>
+            {result.audioAnalysis && (
+              <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(result.audioAnalysis)} disabled={isAudioPlaying}>
+                {isAudioPlaying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
+            )}
+          </div>
         </Alert>
       )}
        {error && (

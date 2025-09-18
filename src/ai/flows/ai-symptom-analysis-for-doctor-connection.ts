@@ -12,6 +12,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
 
 const SymptomAnalysisInputSchema = z.object({
   symptoms: z
@@ -33,6 +34,9 @@ const SymptomAnalysisOutputSchema = z.object({
     .describe(
       'A brief summary of the AI analysis, explaining the reasoning behind the recommendation.'
     ),
+  audioAnalysis: z
+    .string()
+    .describe('An audio data URI of the analysis summary.'),
 });
 export type SymptomAnalysisOutput = z.infer<typeof SymptomAnalysisOutputSchema>;
 
@@ -45,7 +49,12 @@ export async function analyzeSymptomsAndSuggestDoctor(
 const symptomAnalysisPrompt = ai.definePrompt({
   name: 'symptomAnalysisPrompt',
   input: {schema: SymptomAnalysisInputSchema},
-  output: {schema: SymptomAnalysisOutputSchema},
+  output: {
+    schema: z.object({
+      doctorNeeded: z.boolean(),
+      analysisSummary: z.string(),
+    }),
+  },
   prompt: `You are an AI assistant designed to analyze user-reported symptoms and determine if a doctor connection is necessary.
 
   Based on the symptoms provided, make a determination as to whether the user needs to be connected to a doctor. Provide a brief summary of your analysis.
@@ -63,6 +72,64 @@ const analyzeSymptomsAndSuggestDoctorFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await symptomAnalysisPrompt(input);
-    return output!;
+
+    if (!output?.analysisSummary) {
+      throw new Error('Could not generate analysis summary.');
+    }
+
+    const {media} = await ai.generate({
+      model: 'googleai/gemini-2.5-flash-preview-tts',
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+          },
+        },
+      },
+      prompt: output.analysisSummary,
+    });
+
+    if (!media) {
+      throw new Error('no media returned');
+    }
+
+    const audioBuffer = Buffer.from(
+      media.url.substring(media.url.indexOf(',') + 1),
+      'base64'
+    );
+
+    return {
+      doctorNeeded: output.doctorNeeded,
+      analysisSummary: output.analysisSummary,
+      audioAnalysis: 'data:audio/wav;base64,' + (await toWav(audioBuffer)),
+    };
   }
 );
+
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    let bufs = [] as any[];
+    writer.on('error', reject);
+    writer.on('data', function (d) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
