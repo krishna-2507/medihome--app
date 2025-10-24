@@ -36,6 +36,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import MedicalRecords from './medical-records';
+import TollFreeModal from './toll-free-modal';
+import HealthWorkerModal from './health-worker-modal';
 
 interface DashboardProps {
   user: { name: string; language: string };
@@ -64,6 +66,8 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
   const [isVoiceModalOpen, setVoiceModalOpen] = useState(false);
   const [selectedFirstAidTopic, setSelectedFirstAidTopic] = useState<string | null>(null);
   const [currentLanguage, setCurrentLanguage] = useState(user.language);
+  const [isTollFreeModalOpen, setTollFreeModalOpen] = useState(false);
+  const [isHealthWorkerModalOpen, setHealthWorkerModalOpen] = useState(false);
 
   return (
     <>
@@ -133,7 +137,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
               <Button variant="destructive" className="w-full text-lg p-6">
                 <Ambulance className="mr-2 h-5 w-5" /> Call Ambulance
               </Button>
-              <Button variant="outline" className="w-full text-lg p-6 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive-foreground">
+              <Button variant="outline" className="w-full text-lg p-6 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive-foreground" onClick={() => setHealthWorkerModalOpen(true)}>
                 <Stethoscope className="mr-2 h-5 w-5" /> Contact Health Worker
               </Button>
             </div>
@@ -150,7 +154,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
             <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Button size="lg" className="h-24 flex-col gap-2"><Video /> Video Call</Button>
                 <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><Phone /> Audio Call</Button>
-                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><MessageSquare /> SMS / Toll-Free</Button>
+                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary" onClick={() => setTollFreeModalOpen(true)}><MessageSquare /> SMS / Toll-Free</Button>
             </CardContent>
              <CardContent>
                 <SymptomChecker language={currentLanguage} />
@@ -230,6 +234,8 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
       </div>
       
       <VoiceAssistanceModal isOpen={isVoiceModalOpen} setIsOpen={setVoiceModalOpen} language={currentLanguage} />
+      <TollFreeModal isOpen={isTollFreeModalOpen} setIsOpen={setTollFreeModalOpen} />
+      <HealthWorkerModal isOpen={isHealthWorkerModalOpen} setIsOpen={setHealthWorkerModalOpen} />
       
       {selectedFirstAidTopic && (
         <FirstAidModal 
