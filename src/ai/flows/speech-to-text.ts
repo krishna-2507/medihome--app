@@ -40,7 +40,7 @@ const speechToTextFlow = ai.defineFlow(
   },
   async input => {
     const {text} = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-speech-to-text-001',
+      model: 'googleai/gemini-1.5-flash-latest',
       prompt: [{media: {url: input.audioDataUri}}],
     });
 
