@@ -38,6 +38,17 @@ import {
 import MedicalRecords from './medical-records';
 import TollFreeModal from './toll-free-modal';
 import HealthWorkerModal from './health-worker-modal';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 interface DashboardProps {
   user: { name: string; language: string };
@@ -61,6 +72,8 @@ const prescriptions = [
   { doctor: 'Dr. Smith', date: '2024-07-28', status: 'Pending Delivery' },
   { doctor: 'Dr. Jones', date: '2024-07-25', status: 'Delivered' },
 ];
+
+const EMERGENCY_NUMBER = '102'; // Example emergency number for India
 
 export default function Dashboard({ user, onLogout }: DashboardProps) {
   const [isVoiceModalOpen, setVoiceModalOpen] = useState(false);
@@ -134,9 +147,32 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
           <CardContent>
             <p className="text-destructive/80 mb-4">In case of a medical emergency, use the options below immediately.</p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="destructive" className="w-full text-lg p-6">
-                <Ambulance className="mr-2 h-5 w-5" /> Call Ambulance
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" className="w-full text-lg p-6">
+                    <Ambulance className="mr-2 h-5 w-5" /> Call Ambulance
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirm Emergency Call</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      You are about to call the emergency ambulance service at number {EMERGENCY_NUMBER}.
+                      Only proceed if this is a genuine medical emergency.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction asChild>
+                      <a href={`tel:${EMERGENCY_NUMBER}`}>
+                        <Phone className="mr-2 h-4 w-4" />
+                        Call Now
+                      </a>
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
               <Button variant="outline" className="w-full text-lg p-6 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive-foreground" onClick={() => setHealthWorkerModalOpen(true)}>
                 <Stethoscope className="mr-2 h-5 w-5" /> Contact Health Worker
               </Button>
