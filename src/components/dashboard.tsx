@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -74,6 +75,20 @@ const prescriptions = [
   { doctor: 'Dr. Jones', date: '2024-07-25', status: 'Delivered' },
 ];
 
+const languageOptions = [
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+  { code: 'fr', name: 'Français' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'pt', name: 'Português' },
+  { code: 'hi', name: 'हिन्दी' },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'ta', name: 'தமிழ்' },
+  { code: 'te', name: 'తెలుగు' },
+  { code: 'mr', name: 'मराठी' },
+  { code: 'gu', name: 'ગુજરાતી' },
+];
+
 const EMERGENCY_NUMBER = '102'; // Example emergency number for India
 
 export default function Dashboard({ user, onLogout }: DashboardProps) {
@@ -101,17 +116,9 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
                   <SelectValue placeholder="Language" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="es">Spanish</SelectItem>
-                  <SelectItem value="fr">French</SelectItem>
-                  <SelectItem value="de">German</SelectItem>
-                  <SelectItem value="pt">Portuguese</SelectItem>
-                  <SelectItem value="hi">Hindi</SelectItem>
-                  <SelectItem value="bn">Bengali</SelectItem>
-                  <SelectItem value="ta">Tamil</SelectItem>
-                  <SelectItem value="te">Telugu</SelectItem>
-                  <SelectItem value="mr">Marathi</SelectItem>
-                  <SelectItem value="gu">Gujarati</SelectItem>
+                  {languageOptions.map((lang) => (
+                    <SelectItem key={lang.code} value={lang.code}>{lang.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
