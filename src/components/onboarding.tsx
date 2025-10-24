@@ -69,11 +69,15 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           });
         onComplete(data);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Onboarding failed:', error);
+      let description = 'Could not generate voice guidance. Proceeding without audio.';
+      if (error?.message?.includes('429')) {
+        description = 'Voice guidance is temporarily unavailable due to high demand (API rate limit exceeded). Proceeding without audio.';
+      }
        toast({
         title: 'Voice Onboarding Skipped',
-        description: 'Could not generate voice guidance due to API limits. Proceeding without audio.',
+        description: description,
         variant: 'destructive',
       });
       // Proceed without audio if the API call fails
