@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Stethoscope, Loader2 } from 'lucide-react';
 import { voiceAssistedOnboarding } from '@/ai/flows/voice-assisted-onboarding';
 import { useToast } from '@/hooks/use-toast';
+import VoiceRecorder from './voice-recorder';
+import { selectLanguage } from '@/ai/flows/select-language-flow';
 
 const onboardingSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -32,17 +33,22 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
       name: '',
+      language: '',
     },
   });
 
   async function onSubmit(data: OnboardingData) {
     setIsLoading(true);
     try {
-      const { onboardingScriptAudio } = await voiceAssistedOnboarding(data);
+      const { languageCode } = await selectLanguage({ spokenLanguage: data.language });
+      
+      const submissionData = { ...data, language: languageCode };
+
+      const { onboardingScriptAudio } = await voiceAssistedOnboarding(submissionData);
       const audio = new Audio(onboardingScriptAudio);
       audio.play();
       audio.onended = () => {
-        onComplete(data);
+        onComplete(submissionData);
       };
       audio.onerror = () => {
         toast({
@@ -50,19 +56,22 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             description: 'Could not play voice guidance. Proceeding without audio.',
             variant: 'destructive',
           });
-        onComplete(data);
+        onComplete(submissionData);
       }
     } catch (error) {
       console.error('Onboarding failed:', error);
       toast({
         title: 'Onboarding Error',
-        description: 'Could not generate voice guidance. Proceeding without audio.',
+        description: 'Could not process your request. Please try again.',
         variant: 'destructive',
       });
-      // Still proceed without voice on error
-      onComplete(data);
+      setIsLoading(false);
     }
   }
+
+  const handleLanguageTranscription = async (text: string) => {
+    form.setValue('language', text);
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -84,7 +93,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Maria Garcia" {...field} />
+                      <div className="relative">
+                        <Input placeholder="e.g. Maria Garcia" {...field} />
+                        <VoiceRecorder onTranscriptionComplete={(text) => form.setValue('name', text)} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8" />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -96,26 +108,12 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Preferred Language</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a language" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="en">English</SelectItem>
-                        <SelectItem value="es">Spanish (Español)</SelectItem>
-                        <SelectItem value="fr">French (Français)</SelectItem>
-                        <SelectItem value="de">German (Deutsch)</SelectItem>
-                        <SelectItem value="pt">Portuguese (Português)</SelectItem>
-                        <SelectItem value="hi">Hindi (हिन्दी)</SelectItem>
-                        <SelectItem value="bn">Bengali (বাংলা)</SelectItem>
-                        <SelectItem value="ta">Tamil (தமிழ்)</SelectItem>
-                        <SelectItem value="te">Telugu (తెలుగు)</SelectItem>
-                        <SelectItem value="mr">Marathi (मराठी)</SelectItem>
-                        <SelectItem value="gu">Gujarati (ગુજરાતી)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                     <FormControl>
+                      <div className="relative">
+                        <Input placeholder="e.g. 'English' or 'Español'" {...field} />
+                        <VoiceRecorder onTranscriptionComplete={handleLanguageTranscription} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8" />
+                      </div>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
