@@ -16,17 +16,17 @@ import VoiceRecorder from './voice-recorder';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const languageOptions = [
-  { code: 'en', name: 'English' },
-  { code: 'es', name: 'Español (Spanish)' },
-  { code: 'fr', name: 'Français (French)' },
-  { code: 'de', name: 'Deutsch (German)' },
-  { code: 'pt', name: 'Português (Portuguese)' },
-  { code: 'hi', name: 'हिन्दी (Hindi)' },
-  { code: 'bn', name: 'বাংলা (Bengali)' },
-  { code: 'ta', name: 'தமிழ் (Tamil)' },
-  { code: 'te', name: 'తెలుగు (Telugu)' },
-  { code: 'mr', name: 'मराठी (Marathi)' },
-  { code: 'gu', name: 'ગુજરાતી (Gujarati)' },
+    { code: 'en', name: 'English' },
+    { code: 'es', name: 'Español (Spanish)' },
+    { code: 'fr', name: 'Français (French)' },
+    { code: 'de', name: 'Deutsch (German)' },
+    { code: 'pt', name: 'Português (Portuguese)' },
+    { code: 'hi', name: 'हिन्दी (Hindi)' },
+    { code: 'bn', name: 'বাংলা (Bengali)' },
+    { code: 'ta', name: 'தமிழ் (Tamil)' },
+    { code: 'te', name: 'తెలుగు (Telugu)' },
+    { code: 'mr', name: 'मराठी (Marathi)' },
+    { code: 'gu', name: 'ગુજરાતી (Gujarati)' },
 ];
 
 const onboardingSchema = z.object({
@@ -48,7 +48,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
       name: '',
-      language: '',
+      language: 'en',
     },
   });
 
@@ -71,12 +71,13 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       }
     } catch (error) {
       console.error('Onboarding failed:', error);
-      toast({
-        title: 'Onboarding Error',
-        description: 'Could not process your request. Please try again.',
+       toast({
+        title: 'Voice Onboarding Skipped',
+        description: 'Could not generate voice guidance due to API limits. Proceeding without audio.',
         variant: 'destructive',
       });
-      setIsLoading(false);
+      // Proceed without audio if the API call fails
+      onComplete(data);
     }
   }
 
