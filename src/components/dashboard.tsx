@@ -49,6 +49,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import DoctorConsultationModal from './doctor-consultation-modal';
 
 interface DashboardProps {
   user: { name: string; language: string };
@@ -81,6 +82,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
   const [currentLanguage, setCurrentLanguage] = useState(user.language);
   const [isTollFreeModalOpen, setTollFreeModalOpen] = useState(false);
   const [isHealthWorkerModalOpen, setHealthWorkerModalOpen] = useState(false);
+  const [isDoctorModalOpen, setDoctorModalOpen] = useState(false);
 
   return (
     <>
@@ -188,8 +190,8 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
               <CardDescription>Connect with a doctor through various options.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Button size="lg" className="h-24 flex-col gap-2"><Video /> Video Call</Button>
-                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary"><Phone /> Audio Call</Button>
+                <Button size="lg" className="h-24 flex-col gap-2" onClick={() => setDoctorModalOpen(true)}><Video /> Video Call</Button>
+                <Button size="lg" className="h-24 flex-col gap-2" variant="secondary" onClick={() => setDoctorModalOpen(true)}><Phone /> Audio Call</Button>
                 <Button size="lg" className="h-24 flex-col gap-2" variant="secondary" onClick={() => setTollFreeModalOpen(true)}><MessageSquare /> SMS / Toll-Free</Button>
             </CardContent>
              <CardContent>
@@ -272,6 +274,7 @@ export default function Dashboard({ user, onLogout }: DashboardProps) {
       <VoiceAssistanceModal isOpen={isVoiceModalOpen} setIsOpen={setVoiceModalOpen} language={currentLanguage} />
       <TollFreeModal isOpen={isTollFreeModalOpen} setIsOpen={setTollFreeModalOpen} />
       <HealthWorkerModal isOpen={isHealthWorkerModalOpen} setIsOpen={setHealthWorkerModalOpen} />
+      <DoctorConsultationModal isOpen={isDoctorModalOpen} setIsOpen={setDoctorModalOpen} />
       
       {selectedFirstAidTopic && (
         <FirstAidModal 
