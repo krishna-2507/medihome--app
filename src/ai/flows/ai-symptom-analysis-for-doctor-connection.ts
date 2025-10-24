@@ -20,11 +20,18 @@ const SymptomAnalysisInputSchema = z.object({
     .describe(
       'A detailed description of the symptoms reported by the user during the toll-free call.'
     ),
-  language: z
-    .string()
-    .describe('The language for the audio response.'),
+  language: z.string().describe('The language for the audio response.'),
 });
 export type SymptomAnalysisInput = z.infer<typeof SymptomAnalysisInputSchema>;
+
+const DoctorSchema = z.object({
+  name: z.string().describe("A fictional doctor's name."),
+  specialty: z
+    .string()
+    .describe(
+      "The medical specialty of the doctor (e.g., 'Cardiologist', 'Dermatologist')."
+    ),
+});
 
 const SymptomAnalysisOutputSchema = z.object({
   doctorNeeded: z
@@ -40,6 +47,12 @@ const SymptomAnalysisOutputSchema = z.object({
   audioAnalysis: z
     .string()
     .describe('An audio data URI of the analysis summary.'),
+  recommendedDoctors: z
+    .array(DoctorSchema)
+    .optional()
+    .describe(
+      'A list of recommended doctor specialties if a consultation is needed.'
+    ),
 });
 export type SymptomAnalysisOutput = z.infer<typeof SymptomAnalysisOutputSchema>;
 
@@ -56,6 +69,7 @@ const symptomAnalysisPrompt = ai.definePrompt({
     schema: z.object({
       doctorNeeded: z.boolean(),
       analysisSummary: z.string(),
+      recommendedDoctors: z.array(DoctorSchema).optional(),
     }),
   },
   prompt: `You are an AI assistant designed to analyze user-reported symptoms and determine if a doctor connection is necessary.
@@ -65,7 +79,9 @@ const symptomAnalysisPrompt = ai.definePrompt({
   Language: {{{language}}}
   Symptoms: {{{symptoms}}}
   
-  Indicate whether a doctor is needed (doctorNeeded: true/false) and provide a summary of the analysis (analysisSummary).`,
+  Indicate whether a doctor is needed (doctorNeeded: true/false) and provide a summary of the analysis (analysisSummary).
+  
+  If doctorNeeded is true, also provide a list of 1 to 3 relevant fictional doctors with their specialty in the 'recommendedDoctors' field based on the user's symptoms. For example, for chest pain, suggest a Cardiologist. For a skin rash, suggest a Dermatologist.`,
 });
 
 const analyzeSymptomsAndSuggestDoctorFlow = ai.defineFlow(
@@ -106,6 +122,7 @@ const analyzeSymptomsAndSuggestDoctorFlow = ai.defineFlow(
     return {
       doctorNeeded: output.doctorNeeded,
       analysisSummary: output.analysisSummary,
+      recommendedDoctors: output.recommendedDoctors,
       audioAnalysis: 'data:audio/wav;base64,' + (await toWav(audioBuffer)),
     };
   }

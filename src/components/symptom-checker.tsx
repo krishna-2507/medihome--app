@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, AlertCircle, Volume2 } from 'lucide-react';
+import { Loader2, Sparkles, AlertCircle, Volume2, Video, Phone, Stethoscope } from 'lucide-react';
 import { analyzeSymptomsAndSuggestDoctor } from '@/ai/flows/ai-symptom-analysis-for-doctor-connection';
 import VoiceRecorder from './voice-recorder';
 
@@ -16,10 +16,16 @@ const symptomSchema = z.object({
   symptoms: z.string().min(10, 'Please describe your symptoms in at least 10 characters.'),
 });
 
+type Doctor = {
+  name: string;
+  specialty: string;
+}
+
 type SymptomAnalysisResult = {
   doctorNeeded: boolean;
   analysisSummary: string;
   audioAnalysis: string;
+  recommendedDoctors?: Doctor[];
 };
 
 export default function SymptomChecker({ language }: { language: string }) {
@@ -101,30 +107,51 @@ export default function SymptomChecker({ language }: { language: string }) {
       </Form>
 
       {result && (
-        <Alert variant={result.doctorNeeded ? 'destructive' : 'default'} className="mt-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-grow">
-               {result.doctorNeeded ? <AlertCircle className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-              <AlertTitle>
-                {result.doctorNeeded ? 'Doctor Consultation Recommended' : 'Analysis Complete'}
-              </AlertTitle>
-              <AlertDescription>
-                {result.analysisSummary}
-                <p className="mt-2">
-                  {result.doctorNeeded
-                    ? 'Based on this, we recommend connecting with a doctor using one of the options above.'
-                    : 'Based on this analysis, immediate medical attention may not be required. Continue to monitor your symptoms.'
-                  }
-                </p>
-              </AlertDescription>
+        <div className="mt-4 space-y-4">
+          <Alert variant={result.doctorNeeded ? 'destructive' : 'default'}>
+            <div className="flex items-start justify-between">
+              <div className="flex-grow">
+                 {result.doctorNeeded ? <AlertCircle className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+                <AlertTitle>
+                  {result.doctorNeeded ? 'Doctor Consultation Recommended' : 'Analysis Complete'}
+                </AlertTitle>
+                <AlertDescription>
+                  {result.analysisSummary}
+                </AlertDescription>
+              </div>
+              {result.audioAnalysis && (
+                <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(result.audioAnalysis)} disabled={isAudioPlaying}>
+                  {isAudioPlaying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+                </Button>
+              )}
             </div>
-            {result.audioAnalysis && (
-              <Button variant="ghost" size="icon" onClick={() => handlePlayAudio(result.audioAnalysis)} disabled={isAudioPlaying}>
-                {isAudioPlaying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
-              </Button>
-            )}
-          </div>
-        </Alert>
+          </Alert>
+
+          {result.doctorNeeded && result.recommendedDoctors && (
+            <div>
+              <h4 className="font-semibold mb-2">Recommended Specialists</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {result.recommendedDoctors.map((doctor, index) => (
+                  <div key={index} className="p-4 border rounded-lg flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-3 mb-2">
+                        <Stethoscope className="h-6 w-6 text-primary" />
+                        <div>
+                          <p className="font-semibold">{doctor.name}</p>
+                          <p className="text-sm text-muted-foreground">{doctor.specialty}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-4">
+                        <Button className="w-full"><Video className="mr-2 h-4 w-4" /> Video Call</Button>
+                        <Button variant="secondary" className="w-full"><Phone className="mr-2 h-4 w-4" /> Audio Call</Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
        {error && (
         <Alert variant="destructive" className="mt-4">
