@@ -12,7 +12,21 @@ import { Stethoscope, Loader2 } from 'lucide-react';
 import { voiceAssistedOnboarding } from '@/ai/flows/voice-assisted-onboarding';
 import { useToast } from '@/hooks/use-toast';
 import VoiceRecorder from './voice-recorder';
-import { selectLanguage } from '@/ai/flows/select-language-flow';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+
+const languageOptions = [
+    { code: 'en', name: 'English' },
+    { code: 'es', name: 'Spanish' },
+    { code: 'fr', name: 'French' },
+    { code: 'de', name: 'German' },
+    { code: 'pt', name: 'Portuguese' },
+    { code: 'hi', name: 'Hindi' },
+    { code: 'bn', name: 'Bengali' },
+    { code: 'ta', name: 'Tamil' },
+    { code: 'te', name: 'Telugu' },
+    { code: 'mr', name: 'Marathi' },
+    { code: 'gu', name: 'Gujarati' },
+];
 
 const onboardingSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -40,15 +54,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   async function onSubmit(data: OnboardingData) {
     setIsLoading(true);
     try {
-      const { languageCode } = await selectLanguage({ spokenLanguage: data.language });
-      
-      const submissionData = { ...data, language: languageCode };
-
-      const { onboardingScriptAudio } = await voiceAssistedOnboarding(submissionData);
+      const { onboardingScriptAudio } = await voiceAssistedOnboarding(data);
       const audio = new Audio(onboardingScriptAudio);
       audio.play();
       audio.onended = () => {
-        onComplete(submissionData);
+        onComplete(data);
       };
       audio.onerror = () => {
         toast({
@@ -56,7 +66,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             description: 'Could not play voice guidance. Proceeding without audio.',
             variant: 'destructive',
           });
-        onComplete(submissionData);
+        onComplete(data);
       }
     } catch (error) {
       console.error('Onboarding failed:', error);
@@ -68,10 +78,6 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       setIsLoading(false);
     }
   }
-
-  const handleLanguageTranscription = async (text: string) => {
-    form.setValue('language', text);
-  };
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -108,12 +114,20 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Preferred Language</FormLabel>
-                     <FormControl>
-                      <div className="relative">
-                        <Input placeholder="e.g. 'English' or 'Español'" {...field} />
-                        <VoiceRecorder onTranscriptionComplete={handleLanguageTranscription} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8" />
-                      </div>
-                    </FormControl>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a language" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {languageOptions.map((lang) => (
+                            <SelectItem key={lang.code} value={lang.code}>
+                              {lang.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     <FormMessage />
                   </FormItem>
                 )}
