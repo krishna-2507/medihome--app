@@ -42,11 +42,20 @@ export async function voiceAssistedOnboarding(
 const voiceAssistedOnboardingPrompt = ai.definePrompt({
   name: 'voiceAssistedOnboardingPrompt',
   input: {schema: VoiceAssistedOnboardingInputSchema},
-  prompt: `You are an AI assistant that helps new users onboard to the MediHome app.
+  prompt: `You are an AI assistant that helps new users onboard to the MediHome app. Your goal is to provide a friendly and simple audio guide to the main features.
+  
   The user's name is {{{name}}}. Please provide a welcome message and instructions on how to use the app in the specified language: {{{language}}}.
-  The message must be short (less than 30 words).  Speak directly to the user.
-  Example: Welcome to MediHome, {{{name}}}!  Tap the consultation button to talk to a doctor.
-  `,
+  
+  The message should be welcoming and easy to understand for people with low literacy. Speak directly to the user.
+  
+  Your instructions should cover these key points in a concise way:
+  1.  A warm welcome to the user by name.
+  2.  Explain how to start a consultation (e.g., "To talk to a doctor, tap the 'Start a Consultation' button").
+  3.  Mention the first aid guides (e.g., "For quick help with injuries, find the 'First Aid' section").
+  4.  Briefly introduce the symptom analyzer (e.g., "If you are feeling unwell, describe your symptoms in the AI Symptom Analysis box to get a recommendation").
+  5.  Mention the emergency button for urgent help.
+  
+  Keep the total message under 70 words to ensure it's easy to follow.`,
 });
 
 const voiceAssistedOnboardingFlow = ai.defineFlow(
